@@ -37,6 +37,8 @@ Manufacturers can [compare the same part across up to three distributor exports]
 
 [Review a price change when four rows share a SKU](examples/price-import-key/README.md). Compare the exports by price list, part number, selling unit and effective date to find the March carton priced as one clip. The SQLite example shows the effect on a three-carton order.
 
+For a changed pack or price, [estimate annual pricing exposure for one supplier family](https://hunterworkflowconsulting.com/margin-leakage-calculator?from=github). The browser calculator shows its assumptions. A flagged row needs the applicable selling unit, net price, effective dates and eligible order volume before it can support an audit finding.
+
 ## Try the example
 
 WordPress agencies can [open the catalog checker inside WordPress Playground or install the plugin](wordpress/README.md) to review a CSV before import.
