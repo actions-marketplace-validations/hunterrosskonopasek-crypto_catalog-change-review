@@ -63,6 +63,8 @@ The example reports four review items. Before record 1 changes from six units pe
 
 [Review a university hosted price catalog](examples/university-hosted-catalog/README.md) to distinguish an agreed price increase from a change in pack size or an unknown pack count.
 
+[Compare copper form and UPC changes](examples/copper-form-and-upc/README.md). Two fictional SKU rows show how a category change and a missing digit can send an import to the wrong reference.
+
 [Compare two industrial tool feeds](examples/industrial-diameters/README.md). Run the sample to see why a rounded diameter can be accepted while a change to drill-point geometry needs a source check.
 
 [Worked public-data example with USDA fruit catalogs](examples/usda-tefap/README.md). A comparison of 33 previous and 32 current rows separates packaging wording from an item missing in the new list.
