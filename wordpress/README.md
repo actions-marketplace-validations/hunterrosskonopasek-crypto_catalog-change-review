@@ -1,6 +1,8 @@
 # Catalog Release Review for WordPress
 
-[Try the plugin in WordPress Playground](https://playground.wordpress.net/?blueprint-url=https%3A%2F%2Fraw.githubusercontent.com%2Fhunterrosskonopasek-crypto%2Fcatalog-change-review%2Fmain%2Fwordpress%2Fblueprint.json) or [download version 1.1.1](https://github.com/hunterrosskonopasek-crypto/catalog-change-review/releases/download/wordpress-v1.1.1/catalog-release-review.zip). Upload the ZIP from Plugins → Add Plugin in an authorized WordPress installation.
+[Try the checker in WordPress Playground](https://playground.wordpress.net/?blueprint-url=https%3A%2F%2Fraw.githubusercontent.com%2Fhunterrosskonopasek-crypto%2Fcatalog-change-review%2Fmain%2Fwordpress%2Fblueprint.json). Choose **Try a fictional sample** to see five findings across three records and download the review worksheet.
+
+To use the plugin on your site, search for **Catalog Release Review** under Plugins → Add Plugin or [install it from the WordPress directory](https://wordpress.org/plugins/catalog-release-review/).
 
 If you installed the earlier **HWC Catalog Review** GitHub package, deactivate it, then install this release from the new ZIP. The plugin stores no catalog or settings to migrate.
 
