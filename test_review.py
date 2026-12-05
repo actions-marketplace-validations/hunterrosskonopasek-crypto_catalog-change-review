@@ -45,6 +45,48 @@ class SnapshotTest(unittest.TestCase):
         with contextlib.redirect_stderr(io.StringIO()):
             self.assertEqual(main([str(self.left), str(self.right)]), 2)
 
+    def test_mapped_woocommerce_fields(self):
+        family = Path(__file__).parent / "examples" / "woocommerce-import"
+        args = [str(family / "source-family.csv"), str(family / "proposed-import.csv"),
+                "--key", "SKU", "--field", "Type", "--field", "Selling unit",
+                "--after-field", "Type", "--after-field", "Meta: selling_unit", "--fail-on-change"]
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            self.assertEqual(main(args), 1)
+        report = json.loads(output.getvalue())
+        self.assertEqual(report["counts"], {"ambiguous_key": 1, "changed": 1, "removed": 1})
+        changed, = (finding for finding in report["findings"] if finding["reason"] == "changed")
+        self.assertEqual(changed, {"reason": "changed", "before_records": [3], "after_records": [3],
+                                   "changed_columns": ["Selling unit"]})
+        self.assertEqual(report["field_mapping"]["Selling unit"], "Meta: selling_unit")
+
+    def test_review_decision_is_scoped_to_proposed_header(self):
+        self.left.write_text("sku,unit\n0001,CASE\n", encoding="utf-8")
+        self.right.write_text("sku,current,legacy\n0001,EACH,EACH\n", encoding="utf-8")
+        saved = self.left.with_suffix(".json")
+        fresh = self.right.with_suffix(".json")
+        compare(self.left, self.right, fields=["unit"], after_fields=["current"], review_out=saved)
+        prior = json.loads(saved.read_text(encoding="utf-8"))
+        prior["items"][0]["decision"] = "Merchant approved current package."
+        saved.write_text(json.dumps(prior), encoding="utf-8")
+        with self.assertRaises(ValueError):
+            compare(self.left, self.right, fields=["unit"], after_fields=["legacy"], review_out=fresh,
+                    prior_review=saved)
+        self.assertFalse(fresh.exists())
+        compare(self.left, self.right, fields=["unit"], after_fields=["current"], review_out=fresh,
+                prior_review=saved)
+        item, = json.loads(fresh.read_text(encoding="utf-8"))["items"]
+        self.assertEqual((item["identifier"], item["decision"]), ("0001", prior["items"][0]["decision"]))
+
+    def test_incompatible_field_mappings(self):
+        self.files("K,each,1", "K,each,1")
+        for columns in ([], ["pack_qty"], ["pack_qty", "pack_qty"], ["sku", "pack_qty"],
+                        ["selling_unit", "unknown"]):
+            with self.subTest(columns=columns), self.assertRaises(ValueError):
+                compare(self.left, self.right, after_fields=columns)
+        self.assertEqual(compare(self.left, self.right),
+                         compare(self.left, self.right, after_fields=["selling_unit", "pack_qty"]))
+
     def test_bad_headers_and_field_specs(self):
         self.files("K,case,6", "K,case,6")
         for fields in (["sku"], ["selling_unit","selling_unit"], ["unavailable"]):

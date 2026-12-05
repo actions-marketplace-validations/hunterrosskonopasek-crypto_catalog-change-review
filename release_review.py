@@ -94,6 +94,8 @@ def write_review(path, prior_path, key, fields, left, right, blanks, report, lef
     scope = {"version": 1 if single_key else 2, "key": key if single_key else list(key),
              "fields": list(fields),
              "approved_sha256": baseline_hash(left, blanks, None if single_key else left_incomplete)}
+    if "field_mapping" in report:
+        scope["proposed_fields"] = [report["field_mapping"][field] for field in fields]
     prior = load_prior(prior_path, scope)
     left_ids = {row.number: sku for sku, rows in left.items() for row in rows}
     right_ids = {row.number: sku for sku, rows in right.items() for row in rows}

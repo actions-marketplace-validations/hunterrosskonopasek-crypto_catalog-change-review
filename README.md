@@ -77,6 +77,8 @@ python3 review.py approved.csv proposed.csv --key item_id --field unit --field p
 
 The defaults are `sku`, `selling_unit`, and `pack_qty`. Names are case-sensitive. SKU matching preserves case, spaces and leading zeros. Quoted commas and embedded newlines are supported. Record numbers count CSV records after the header, including ignored empty records. Compare complete snapshots with matching coverage. A partial export will mark omitted items as removed.
 
+If your import template renames a field, specify the proposed header for every approved field in the same order with `--after-field`. In a workflow, use `proposed-compare-columns` alongside `compare-columns`. The [six-row WooCommerce example](examples/woocommerce-import/README.md) reproduces a change from CASE to EACH across two different headers. Saved decisions stay associated with that column mapping.
+
 ## Recheck successive releases
 
 For complete proposals covering the same catalog and approved reference, keep one private review per release. The current source checkout supports these options.
@@ -106,7 +108,7 @@ On a Linux runner with Python 3 and your repository already checked out, add thi
 
 ```yaml
 - name: Check catalog changes
-  uses: hunterrosskonopasek-crypto/catalog-change-review@v1.1.0
+  uses: hunterrosskonopasek-crypto/catalog-change-review@v1.2.0
   with:
     before: catalog/approved.csv
     after: catalog/proposed.csv
