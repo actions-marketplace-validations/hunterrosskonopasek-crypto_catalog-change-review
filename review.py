@@ -69,17 +69,23 @@ def read_snapshot(path, key, fields, *, incomplete=None, erp_systems=None):
 
 
 def compare(before, after, key="sku", fields=("selling_unit", "pack_qty"), *,
-            review_out=None, prior_review=None, erp_systems=None):
+            after_fields=None, review_out=None, prior_review=None, erp_systems=None):
     if prior_review is not None and review_out is None:
         raise ValueError("--prior-review requires a new --review-out file.")
     keys = (key,) if isinstance(key, str) else tuple(key)
     if not keys or not fields or len(set((*keys, *fields))) != len(keys) + len(fields):
         raise ValueError("Choose distinct key columns and separate fields to compare.")
+    fields = tuple(fields)
+    after_fields = fields if after_fields is None else tuple(after_fields)
+    if len(after_fields) != len(fields):
+        raise ValueError("Choose one proposed field for each approved field, in the same order.")
+    if len(set((*keys, *after_fields))) != len(keys) + len(after_fields):
+        raise ValueError("Choose distinct proposed fields separate from the key columns.")
     key = keys[0] if len(keys) == 1 else keys
     left_incomplete = [] if review_out is not None else None
     right_incomplete = [] if review_out is not None else None
     left, left_blanks = read_snapshot(before, key, fields, incomplete=left_incomplete, erp_systems=erp_systems)
-    right, right_blanks = read_snapshot(after, key, fields, incomplete=right_incomplete, erp_systems=erp_systems)
+    right, right_blanks = read_snapshot(after, key, after_fields, incomplete=right_incomplete, erp_systems=erp_systems)
     findings = []
 
     def add(kind, old_rows, new_rows, changed=()):
@@ -109,6 +115,8 @@ def compare(before, after, key="sku", fields=("selling_unit", "pack_qty"), *,
         "counts": dict(sorted(Counter(f["reason"] for f in findings).items())),
         "findings": findings,
     }
+    if after_fields != fields:
+        report["field_mapping"] = dict(zip(fields, after_fields))
     if review_out is not None:
         from release_review import write_review
         write_review(review_out, prior_review, key, fields, left, right, left_blanks, report,
@@ -122,6 +130,8 @@ def main(argv=None):
     parser.add_argument("after", type=Path)
     parser.add_argument("--key", action="append", help="Repeat in order for a multi-column key. Default: sku.")
     parser.add_argument("--field", action="append", help="Repeat for each compared column.")
+    parser.add_argument("--after-field", action="append",
+                        help="Proposed header for each --field, in the same order. Defaults to matching headers.")
     parser.add_argument("--fail-on-change", action="store_true", help="Exit with status 1 for any finding.")
     parser.add_argument("--review-out", type=Path, help="Write a new private, editable release review JSON file.")
     parser.add_argument("--prior-review", type=Path, help="Carry matching decisions from an earlier --review-out file.")
@@ -129,7 +139,8 @@ def main(argv=None):
     erp_systems = set()
     try:
         report = compare(args.before, args.after, args.key or "sku", args.field or ("selling_unit", "pack_qty"),
-                         review_out=args.review_out, prior_review=args.prior_review, erp_systems=erp_systems)
+                         after_fields=args.after_field, review_out=args.review_out, prior_review=args.prior_review,
+                         erp_systems=erp_systems)
     except (OSError, UnicodeError, ValueError, csv.Error) as exc:
         message = str(exc) if isinstance(exc, ValueError) and not isinstance(exc, UnicodeError) else "Could not read a valid UTF-8 CSV snapshot."
         print(message, file=sys.stderr)
