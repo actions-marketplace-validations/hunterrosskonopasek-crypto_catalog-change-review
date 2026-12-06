@@ -104,6 +104,8 @@ For price lists with several records per SKU, repeat `--key` in the order agreed
 
 ## Use in GitHub Actions
 
+If your two snapshots come from the SKU and UOM ERP Data Pack, [use its ready-to-run staging workflow](examples/erp-pack-staging/README.md). It compares the case and each separately and flags changes to pack size, price, source reference and approval date.
+
 On a Linux runner with Python 3 and your repository already checked out, add this step. Paths point to the two snapshots in your workflow workspace.
 
 ```yaml
