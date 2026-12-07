@@ -146,6 +146,10 @@ def main(argv=None):
         print(message, file=sys.stderr)
         return 2
     print(json.dumps(report, indent=2))
+    if any("rating_condition" in finding["changed_columns"] for finding in report["findings"]):
+        print("rating_condition changed. Check each range against the condition in its source. "
+              "Free worked example: https://github.com/hunterrosskonopasek-crypto/"
+              "catalog-change-review/tree/main/examples/conditional-specification-table", file=sys.stderr)
     counts = report["counts"]
     key_errors = counts.get("missing_key", 0) + counts.get("ambiguous_key", 0)
     if key_errors > 50 or len(erp_systems) > 1:

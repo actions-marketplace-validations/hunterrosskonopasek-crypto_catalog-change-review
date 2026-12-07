@@ -134,6 +134,36 @@ class SnapshotTest(unittest.TestCase):
                 self.assertEqual("multiple ERP systems" in notice, expected)
                 self.assertEqual("$149/month" in notice, expected)
 
+    def test_conditional_specification_worked_example(self):
+        folder = Path(__file__).parent / "examples" / "conditional-specification-table"
+        approved = folder / "approved.csv"
+        guide = "https://github.com/hunterrosskonopasek-crypto/catalog-change-review/tree/main/examples/conditional-specification-table"
+        for name, expected_status in [("staged.csv", 1), ("restored.csv", 0)]:
+            with self.subTest(proposed=name):
+                stdout, stderr = io.StringIO(), io.StringIO()
+                with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
+                    status = main([str(approved), str(folder / name), "--field", "rating_condition", "--fail-on-change"])
+                report = json.loads(stdout.getvalue())
+                expected_findings = [{"reason": "changed", "before_records": [1], "after_records": [1],
+                                      "changed_columns": ["rating_condition"]}] if expected_status else []
+                self.assertEqual(status, expected_status)
+                self.assertEqual(report, {"before_records": 1, "after_records": 1,
+                                          "counts": {"changed": 1} if expected_status else {},
+                                          "findings": expected_findings})
+                self.assertEqual(guide in stderr.getvalue(), bool(expected_status))
+                self.assertNotIn("PART-B", stderr.getvalue())
+
+    def test_unchanged_rating_condition_omits_example(self):
+        self.left.write_text("sku,rating_condition,title\nA,standard,old\n", encoding="utf-8")
+        self.right.write_text("sku,rating_condition,title\nA,standard,new\nB,standard,new\n", encoding="utf-8")
+        stdout, stderr = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
+            status = main([str(self.left), str(self.right), "--field", "rating_condition", "--field", "title",
+                           "--fail-on-change"])
+        self.assertEqual(status, 1)
+        self.assertEqual(json.loads(stdout.getvalue())["counts"], {"changed": 1, "added": 1})
+        self.assertEqual(stderr.getvalue(), "")
+
     def test_exit_codes(self):
         self.files("K,case,6", "K,case,8")
         args = [str(self.left), str(self.right)]
