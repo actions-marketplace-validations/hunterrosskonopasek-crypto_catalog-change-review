@@ -1,5 +1,6 @@
 import contextlib
 import io
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -44,6 +45,48 @@ class SnapshotTest(unittest.TestCase):
         with contextlib.redirect_stderr(io.StringIO()):
             self.assertEqual(main([str(self.left), str(self.right)]), 2)
 
+    def test_mapped_woocommerce_fields(self):
+        family = Path(__file__).parent / "examples" / "woocommerce-import"
+        args = [str(family / "source-family.csv"), str(family / "proposed-import.csv"),
+                "--key", "SKU", "--field", "Type", "--field", "Selling unit",
+                "--after-field", "Type", "--after-field", "Meta: selling_unit", "--fail-on-change"]
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            self.assertEqual(main(args), 1)
+        report = json.loads(output.getvalue())
+        self.assertEqual(report["counts"], {"ambiguous_key": 1, "changed": 1, "removed": 1})
+        changed, = (finding for finding in report["findings"] if finding["reason"] == "changed")
+        self.assertEqual(changed, {"reason": "changed", "before_records": [3], "after_records": [3],
+                                   "changed_columns": ["Selling unit"]})
+        self.assertEqual(report["field_mapping"]["Selling unit"], "Meta: selling_unit")
+
+    def test_review_decision_is_scoped_to_proposed_header(self):
+        self.left.write_text("sku,unit\n0001,CASE\n", encoding="utf-8")
+        self.right.write_text("sku,current,legacy\n0001,EACH,EACH\n", encoding="utf-8")
+        saved = self.left.with_suffix(".json")
+        fresh = self.right.with_suffix(".json")
+        compare(self.left, self.right, fields=["unit"], after_fields=["current"], review_out=saved)
+        prior = json.loads(saved.read_text(encoding="utf-8"))
+        prior["items"][0]["decision"] = "Merchant approved current package."
+        saved.write_text(json.dumps(prior), encoding="utf-8")
+        with self.assertRaises(ValueError):
+            compare(self.left, self.right, fields=["unit"], after_fields=["legacy"], review_out=fresh,
+                    prior_review=saved)
+        self.assertFalse(fresh.exists())
+        compare(self.left, self.right, fields=["unit"], after_fields=["current"], review_out=fresh,
+                prior_review=saved)
+        item, = json.loads(fresh.read_text(encoding="utf-8"))["items"]
+        self.assertEqual((item["identifier"], item["decision"]), ("0001", prior["items"][0]["decision"]))
+
+    def test_incompatible_field_mappings(self):
+        self.files("K,each,1", "K,each,1")
+        for columns in ([], ["pack_qty"], ["pack_qty", "pack_qty"], ["sku", "pack_qty"],
+                        ["selling_unit", "unknown"]):
+            with self.subTest(columns=columns), self.assertRaises(ValueError):
+                compare(self.left, self.right, after_fields=columns)
+        self.assertEqual(compare(self.left, self.right),
+                         compare(self.left, self.right, after_fields=["selling_unit", "pack_qty"]))
+
     def test_bad_headers_and_field_specs(self):
         self.files("K,case,6", "K,case,6")
         for fields in (["sku"], ["selling_unit","selling_unit"], ["unavailable"]):
@@ -52,6 +95,74 @@ class SnapshotTest(unittest.TestCase):
         self.left.write_text("sku,sku,pack_qty\nA,A,6", encoding="utf-8")
         with self.assertRaises(ValueError):
             compare(self.left, self.right)
+
+    def run_gate(self):
+        stdout, stderr = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
+            status = main(["--fail-on-change", str(self.left), str(self.right)])
+        return status, json.loads(stdout.getvalue()), stderr.getvalue()
+
+    def test_key_error_threshold_and_ordinary_changes(self):
+        for count in (50, 51):
+            with self.subTest(count=count):
+                self.files("", ",case,6\n" * count)
+                status, report, notice = self.run_gate()
+                self.assertEqual(status, 1)
+                self.assertEqual(report["counts"], {"missing_key": count})
+                self.assertEqual("$750" in notice, count > 50)
+                self.assertEqual("$149/month" in notice, count > 50)
+        self.files("", "".join(f"K{i},case,6\n" for i in range(60)))
+        self.assertEqual(self.run_gate()[2], "")
+
+    def test_multi_erp_schema_notice_preserves_clean_gate_and_report(self):
+        for headers, rows, expected in [
+            ("sap_material_number,netsuite_internal_id", "A,0042,7", True),
+            ("source_erp", "A,NetSuite\nB,SAP", True),
+            ("erp_system", "A,netsuite\nB,Oracle NetSuite", False),
+            ("vendor,internal_id", "A,x,42\nB,y,34", False),
+        ]:
+            with self.subTest(headers=headers):
+                data = f"sku,selling_unit,pack_qty,{headers}\n"
+                for row in rows.splitlines():
+                    sku, source = row.split(",", 1)
+                    data += f"{sku},each,1,{source}\n"
+                for path in (self.left, self.right):
+                    path.write_text(data, encoding="utf-8")
+                status, report, notice = self.run_gate()
+                self.assertEqual(status, 0)
+                self.assertEqual(report, compare(self.left, self.right))
+                self.assertEqual("multiple ERP systems" in notice, expected)
+                self.assertEqual("$149/month" in notice, expected)
+
+    def test_conditional_specification_worked_example(self):
+        folder = Path(__file__).parent / "examples" / "conditional-specification-table"
+        approved = folder / "approved.csv"
+        guide = "https://github.com/hunterrosskonopasek-crypto/catalog-change-review/tree/main/examples/conditional-specification-table"
+        for name, expected_status in [("staged.csv", 1), ("restored.csv", 0)]:
+            with self.subTest(proposed=name):
+                stdout, stderr = io.StringIO(), io.StringIO()
+                with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
+                    status = main([str(approved), str(folder / name), "--field", "rating_condition", "--fail-on-change"])
+                report = json.loads(stdout.getvalue())
+                expected_findings = [{"reason": "changed", "before_records": [1], "after_records": [1],
+                                      "changed_columns": ["rating_condition"]}] if expected_status else []
+                self.assertEqual(status, expected_status)
+                self.assertEqual(report, {"before_records": 1, "after_records": 1,
+                                          "counts": {"changed": 1} if expected_status else {},
+                                          "findings": expected_findings})
+                self.assertEqual(guide in stderr.getvalue(), bool(expected_status))
+                self.assertNotIn("PART-B", stderr.getvalue())
+
+    def test_unchanged_rating_condition_omits_example(self):
+        self.left.write_text("sku,rating_condition,title\nA,standard,old\n", encoding="utf-8")
+        self.right.write_text("sku,rating_condition,title\nA,standard,new\nB,standard,new\n", encoding="utf-8")
+        stdout, stderr = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
+            status = main([str(self.left), str(self.right), "--field", "rating_condition", "--field", "title",
+                           "--fail-on-change"])
+        self.assertEqual(status, 1)
+        self.assertEqual(json.loads(stdout.getvalue())["counts"], {"changed": 1, "added": 1})
+        self.assertEqual(stderr.getvalue(), "")
 
     def test_exit_codes(self):
         self.files("K,case,6", "K,case,8")

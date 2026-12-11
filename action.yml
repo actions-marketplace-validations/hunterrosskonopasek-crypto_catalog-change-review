@@ -1,5 +1,5 @@
 name: HWC Catalog Change Review
-description: Compare two catalog CSV snapshots by exact SKU or an ordered set of key columns.
+description: Pre-import CI/CD gate for B2B PIM and ERP feeds. Check catalog keys, selling units and pack sizes before import.
 author: Hunter & Co. Workflow Consulting
 branding:
   icon: check-square
@@ -17,6 +17,9 @@ inputs:
   compare-columns:
     description: Fields to compare, one name per line. Defaults to selling_unit and pack_qty.
     required: false
+  proposed-compare-columns:
+    description: Corresponding proposed-file headers, one per line in the same order. Defaults to compare-columns.
+    required: false
 runs:
   using: composite
   steps:
@@ -27,6 +30,7 @@ runs:
         AFTER_FILE: ${{ inputs.after }}
         KEY_COLUMNS: ${{ inputs.key-columns }}
         COMPARE_COLUMNS: ${{ inputs.compare-columns }}
+        PROPOSED_COMPARE_COLUMNS: ${{ inputs.proposed-compare-columns }}
       run: |
         options=(--fail-on-change)
         while IFS= read -r column; do
@@ -37,4 +41,8 @@ runs:
           column=${column%$'\r'}
           if [[ -n "$column" ]]; then options+=("--field=$column"); fi
         done <<< "$COMPARE_COLUMNS"
+        while IFS= read -r column; do
+          column=${column%$'\r'}
+          if [[ -n "$column" ]]; then options+=("--after-field=$column"); fi
+        done <<< "$PROPOSED_COMPARE_COLUMNS"
         python3 "$GITHUB_ACTION_PATH/review.py" "${options[@]}" -- "$BEFORE_FILE" "$AFTER_FILE"

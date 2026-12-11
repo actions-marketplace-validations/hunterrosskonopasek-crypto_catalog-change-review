@@ -94,6 +94,8 @@ def write_review(path, prior_path, key, fields, left, right, blanks, report, lef
     scope = {"version": 1 if single_key else 2, "key": key if single_key else list(key),
              "fields": list(fields),
              "approved_sha256": baseline_hash(left, blanks, None if single_key else left_incomplete)}
+    if "field_mapping" in report:
+        scope["proposed_fields"] = [report["field_mapping"][field] for field in fields]
     prior = load_prior(prior_path, scope)
     left_ids = {row.number: sku for sku, rows in left.items() for row in rows}
     right_ids = {row.number: sku for sku, rows in right.items() for row in rows}
@@ -106,7 +108,6 @@ def write_review(path, prior_path, key, fields, left, right, blanks, report, lef
         sku = left_ids[old[0]] if old else right_ids[finding["after_records"][0]]
         findings[sku] = finding
 
-    uncertain_ids = bool(missing or report["counts"].get("ambiguous_key"))
     incomplete_before = incomplete_key_index(left_incomplete)
     incomplete_after = incomplete_key_index(right_incomplete)
     items = []
@@ -136,7 +137,9 @@ def write_review(path, prior_path, key, fields, left, right, blanks, report, lef
             else:
                 item["status"] = "reopened" if old_status in CLOSED else "new"
             item.update(evidence)
-        elif not approved and not proposed and uncertain_ids:
+        elif not approved and not proposed and (
+            could_match_incomplete(sku, incomplete_before) or could_match_incomplete(sku, incomplete_after)
+        ):
             item.update(status=UNRESOLVED, reason="identity_not_confirmed")
         else:
             item["status"] = "still_closed" if old_status in CLOSED else "closed"

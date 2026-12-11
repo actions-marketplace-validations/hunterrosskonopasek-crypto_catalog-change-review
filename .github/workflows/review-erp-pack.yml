@@ -1,0 +1,35 @@
+name: Review ERP pack staging files
+on:
+  workflow_call:
+    inputs:
+      approved:
+        description: Approved Edition 1 import-staging.csv path in the calling repository
+        required: true
+        type: string
+      proposed:
+        description: Proposed Edition 1 import-staging.csv path in the calling repository
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Compare SKU and selling unit against the approved release
+        uses: hunterrosskonopasek-crypto/catalog-change-review@45d7f8518138d0e797e041b06c93bffb751d517a # v1.2.1
+        with:
+          before: ${{ inputs.approved }}
+          after: ${{ inputs.proposed }}
+          key-columns: |
+            sku
+            selling_unit
+          compare-columns: |
+            base_unit
+            base_units_per_selling_unit
+            price_usd_per_selling_unit
+            evidence_ref
+            approved_on

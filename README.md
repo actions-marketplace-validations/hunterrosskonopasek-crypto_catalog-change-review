@@ -1,10 +1,21 @@
 # Catalog Change Review
 
+**Pre-Import CI/CD Gate for B2B PIM & ERP Feeds**
+
 Catch a case-pack change before a distributor imports its next feed. This tool compares two complete UTF-8 CSV snapshots from the same seller and flags new or removed SKUs, changed pack or selling-unit fields, blank keys, and keys that appear more than once. It runs with Python 3.8 or later using the standard library. Your files stay on the machine where you run it.
+
+Run the Action between export and import, with the approved file as the baseline. A proposed carton of eight against an approved pack of six stops the workflow for a release decision. The CLI writes a JSON report to standard output. With `--fail-on-change`, a finding exits 1 and invalid input exits 2.
+
+If a comparison finds **more than 50 key-validation errors**, or its schema identifies **multiple ERP systems**, the CLI and Action print two options to standard error.
+
+- **One upcoming import.** HWC reviews one authorized product family of up to 500 source rows for $750. Delivery takes five business days from the agreed start after payment clears and HWC accepts the files. Sign the production remediation contract within 14 calendar days of delivery to receive the $750 credit. [Request the Direct Catalog Review](https://hunterworkflowconsulting.com/data-audits#catalog)
+- **Recurring releases.** Catalog Check Pro compares up to 5,000 SKUs and exports a change log for $149/month. [Open Catalog Check Pro](https://hwc-catalog-check-pro.marinegnome.chatgpt.site/)
+
+Each missing key record and each ambiguous key group counts once per finding. Intentional additions, removals or field changes still trigger the existing release gate. Multi-ERP detection reads distinct system labels in `source_erp` or `erp_system` and recognizes explicit SAP, NetSuite, Acumatica, Odoo and Dynamics identifier headers (for example, `sap_material_number` and `netsuite_internal_id`). Company-specific schemas may use different names. A matching multi-ERP file with zero findings retains its successful exit status.
 
 **Handing a Shopify feed back to a merchant?** [Inspect two example worksheets](https://hunterworkflowconsulting.com/agency-catalog-trial#worked). In a fictional 100-row export, a supplier reference supports changing one glass pack from six to four. A different variant has both four and twelve in its references and stays on the merchant’s decision list.
 
-[Request scope and availability for the $1,250 white-label QA trial](https://form.jotform.com/263065301224041?q4_textarea2=I%20found%20HWC%20through%20the%20GitHub%20catalog-change-review%20tool.%20I%20would%20like%20to%20discuss%20the%20%241%2C250%20white-label%20catalog%20QA%20trial%20for%20one%20authorized%20merchant%20feed%2C%20up%20to%20100%20source%20rows%20and%2012%20manual%20cases.%20Product%20family%2C%20approximate%20row%20count%20and%20desired%20review%20date%3A%20). It covers one authorized merchant feed, one pack-count field, up to 100 source rows, 12 manual cases and one correction round. The form asks for the product family, approximate row count and review date. Share the export once both parties agree on scope and data sharing.
+[Request scope and availability for the $1,250 white-label QA trial](https://form.jotform.com/263065301224041?q4_textarea2=I%20found%20HWC%20through%20the%20GitHub%20catalog-change-review%20tool.%20I%20would%20like%20to%20discuss%20the%20%241%2C250%20white-label%20catalog%20QA%20trial%20for%20one%20authorized%20merchant%20feed%2C%20up%20to%20100%20source%20rows%20and%2012%20manual%20cases.%20Product%20family%2C%20approximate%20row%20count%20and%20desired%20review%20date%3A%20&whatIs=Catalog). It covers one authorized merchant feed, one pack-count field, up to 100 source rows, 12 manual cases and one correction round. The form asks for the product family, approximate row count and review date. Share the export once both parties agree on scope and data sharing.
 
 Have a small catalog sample? [Check up to 25 SKUs in your browser](https://hunterworkflowconsulting.com/free-25-sku-diagnostic?utm_source=github&utm_medium=readme&utm_campaign=catalog_change_review) to flag specification links, selling units and related-card model numbers for review. The CSV stays on your device. To use the same checks without an internet connection, [download the single-file offline edition (ZIP)](https://github.com/hunterrosskonopasek-crypto/catalog-change-review/raw/refs/heads/main/free-tools/25-sku-diagnostic/HWC-Free-25-SKU-Diagnostic.zip) and open the extracted HTML in your browser. [Offline instructions and checksums](free-tools/25-sku-diagnostic/README.md). For a larger export, the [$750 managed pilot](https://hunterworkflowconsulting.com/data-audits?utm_source=github&utm_medium=readme&utm_campaign=catalog_change_review#catalog) covers one product category and up to 500 source rows. If one SKU has separate each and carton price rows, both count. Your catalog owner receives an editable findings file and five worked examples with source evidence.
 
@@ -16,7 +27,7 @@ Working with an Akeneo import? [Check incoming identifiers against an existing P
 
 Check a distributor’s seasonal price break with [two real winter salt SKUs and a fictional staged order](examples/winter-catalog-check/README.md). At 49 bags, carrying the previous tier forward adds £13.72 before VAT.
 
-Preparing a distributor kit import? [Try the eight-row kit check in your browser](https://hunterworkflowconsulting.com/bundle-bom-review?utm_source=github&utm_medium=readme&utm_campaign=distributor_kit_partner) or [run the Znode example offline](examples/znode-bundle-associations/README.md). The fictional kit calls for four gaskets, but the proposed file lists two. Implementation partners can [ask HWC to review an upcoming distributor release](https://form.jotform.com/263065301224041?q4_textarea2=GitHub%20Catalog%20Change%20Review%20%E2%80%94%20distributor%20kit%20release.%20I%20would%20like%20to%20discuss%20the%20%24750%20prepaid%20pilot%20for%20one%20authorized%20product%20family.%20Release%20or%20kit%20family%3A%20%0AApproximate%20source%20row%20count%3A%20%0APlanned%20import%20date%3A%20%0AWho%20reviews%20the%20findings%20%28role%29%3A%20). The $750 prepaid pilot covers one authorized product family of up to 500 source rows. A family or release name, approximate source row count, import date and reviewer’s role are enough to discuss scope. Keep customer names and files private at this stage.
+Preparing a distributor kit import? [Try the eight-row kit check in your browser](https://hunterworkflowconsulting.com/bundle-bom-review?utm_source=github&utm_medium=readme&utm_campaign=distributor_kit_partner) or [run the Znode example offline](examples/znode-bundle-associations/README.md). The fictional kit calls for four gaskets, but the proposed file lists two. Implementation partners can [ask HWC to review an upcoming distributor release](https://form.jotform.com/263065301224041?q4_textarea2=GitHub%20Catalog%20Change%20Review%20%E2%80%94%20distributor%20kit%20release.%20I%20would%20like%20to%20discuss%20the%20%24750%20prepaid%20pilot%20for%20one%20authorized%20product%20family.%20Release%20or%20kit%20family%3A%20%0AApproximate%20source%20row%20count%3A%20%0APlanned%20import%20date%3A%20%0AWho%20reviews%20the%20findings%20%28role%29%3A%20&whatIs=Catalog). The $750 prepaid pilot covers one authorized product family of up to 500 source rows. A family or release name, approximate source row count, import date and reviewer’s role are enough to discuss scope. Keep customer names and files private at this stage.
 
 Preparing a WooCommerce import? [Run a six-row variation and duplicate-SKU example](examples/woocommerce-import/README.md). Compare two fictional exports, then inspect the selling-unit mismatch in the [worked $750 migration QA pilot](https://hunterworkflowconsulting.com/shopify-plus-pim-agency-partner-program?utm_source=github&utm_medium=marketplace&utm_campaign=woocommerce_import_qa#woocommerce-migration-qa). HWC can review one authorized product family before the agency imports it.
 
@@ -24,7 +35,9 @@ Manufacturers can [compare the same part across up to three distributor exports]
 
 [Trace a pack mismatch from supplier to merchant to channel](examples/source-to-channel-feed/README.md). Five fictional SKUs show when to ask the catalog owner or the feed team for evidence, including a channel correction that masks a merchant discrepancy.
 
-[Review a price change when four rows share a SKU](examples/price-import-key/README.md). Compare the exports by price list, part number, selling unit and effective date to find the March carton priced as one clip. The SQLite example shows the effect on a three-carton order.
+[Review a price change when four rows share a SKU](examples/price-import-key/README.md). Compare the exports by price list, part number, selling unit and effective date to find the March carton priced as one clip. The SQLite example shows the effect on a three-carton order. Before staging your own USD price list, [download three sample supplier rows and compare the import and exception files](https://hunterworkflowconsulting.com/sku-uom-erp-data-pack#example). The full SKU and UOM ERP Data Pack includes editable CSVs and the offline validator. It costs $299 once for one business and is included with an active Catalog Check Pro subscription.
+
+For a changed pack or price, [estimate annual pricing exposure for one supplier family](https://hunterworkflowconsulting.com/margin-leakage-calculator?from=github). The browser calculator shows its assumptions. A flagged row needs the applicable selling unit, net price, effective dates and eligible order volume before it can support an audit finding.
 
 ## Try the example
 
@@ -32,7 +45,7 @@ WordPress agencies can [open the catalog checker inside WordPress Playground or 
 
 [Teach a 25-minute, two-CSV verification exercise](teaching/two-csv-check/README.md). Learners can use a spreadsheet or paper to trace a pack change, a repeated identifier and a missing value. The facilitator key includes the source records and the Python results.
 
-[Download the v1.0.1 source ZIP](https://github.com/hunterrosskonopasek-crypto/catalog-change-review/archive/refs/tags/v1.0.1.zip), unzip it and open the folder that contains `review.py`. Run the example from that folder.
+[Download the v1.2.2 source ZIP](https://github.com/hunterrosskonopasek-crypto/catalog-change-review/archive/refs/tags/v1.2.2.zip), unzip it and open the folder that contains `review.py`. Run the example from that folder.
 
 ```sh
 python3 review.py examples/before.csv examples/after.csv
@@ -50,6 +63,8 @@ The example reports four review items. Before record 1 changes from six units pe
 
 [Review a university hosted price catalog](examples/university-hosted-catalog/README.md) to distinguish an agreed price increase from a change in pack size or an unknown pack count.
 
+[Compare copper form and UPC changes](examples/copper-form-and-upc/README.md). Two fictional SKU rows show how a category change and a missing digit can send an import to the wrong reference.
+
 [Compare two industrial tool feeds](examples/industrial-diameters/README.md). Run the sample to see why a rounded diameter can be accepted while a change to drill-point geometry needs a source check.
 
 [Worked public-data example with USDA fruit catalogs](examples/usda-tefap/README.md). A comparison of 33 previous and 32 current rows separates packaging wording from an item missing in the new list.
@@ -61,6 +76,8 @@ python3 review.py approved.csv proposed.csv --key item_id --field unit --field p
 ```
 
 The defaults are `sku`, `selling_unit`, and `pack_qty`. Names are case-sensitive. SKU matching preserves case, spaces and leading zeros. Quoted commas and embedded newlines are supported. Record numbers count CSV records after the header, including ignored empty records. Compare complete snapshots with matching coverage. A partial export will mark omitted items as removed.
+
+If your import template renames a field, specify the proposed header for every approved field in the same order with `--after-field`. In a workflow, use `proposed-compare-columns` alongside `compare-columns`. The [six-row WooCommerce example](examples/woocommerce-import/README.md) reproduces a change from CASE to EACH across two different headers. Saved decisions stay associated with that column mapping.
 
 ## Recheck successive releases
 
@@ -87,11 +104,13 @@ For price lists with several records per SKU, repeat `--key` in the order agreed
 
 ## Use in GitHub Actions
 
+If your two snapshots come from the SKU and UOM ERP Data Pack, [use its ready-to-run staging workflow](examples/erp-pack-staging/README.md). It compares the case and each separately and flags changes to pack size, price, source reference and approval date.
+
 On a Linux runner with Python 3 and your repository already checked out, add this step. Paths point to the two snapshots in your workflow workspace.
 
 ```yaml
 - name: Check catalog changes
-  uses: hunterrosskonopasek-crypto/catalog-change-review@v1.0.1
+  uses: hunterrosskonopasek-crypto/catalog-change-review@v1.2.2
   with:
     before: catalog/approved.csv
     after: catalog/proposed.csv

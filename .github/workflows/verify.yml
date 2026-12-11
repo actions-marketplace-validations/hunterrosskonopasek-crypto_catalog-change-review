@@ -3,6 +3,11 @@ on: [push, pull_request]
 permissions:
   contents: read
 jobs:
+  erp-pack-staging:
+    uses: ./.github/workflows/review-erp-pack.yml
+    with:
+      approved: examples/erp-pack-staging/approved.csv
+      proposed: examples/erp-pack-staging/approved.csv
   review:
     runs-on: ubuntu-latest
     steps:
@@ -39,6 +44,22 @@ jobs:
           after: examples/price-import-key/prices.csv
           key-columns: ${{ fromJSON('"price_list\r\npart_number\r\nselling_unit\r\neffective_date\r\n"') }}
           compare-columns: ${{ fromJSON('"pieces_per_selling_unit\r\nusd_per_selling_unit\r\n"') }}
+      - name: Rename the unit header in a copy of the approved WooCommerce export
+        shell: bash
+        run: |
+          sed '1s/Selling unit/Meta: selling_unit/' examples/woocommerce-import/source-family.csv > "$RUNNER_TEMP/renamed.csv"
+      - name: Compare the same units under a renamed WooCommerce header
+        uses: ./
+        with:
+          before: examples/woocommerce-import/source-family.csv
+          after: ${{ runner.temp }}/renamed.csv
+          key-columns: SKU
+          compare-columns: |
+            Type
+            Selling unit
+          proposed-compare-columns: |
+            Type
+            Meta: selling_unit
       - name: Verify one changed carton price is reported
         shell: bash
         run: |

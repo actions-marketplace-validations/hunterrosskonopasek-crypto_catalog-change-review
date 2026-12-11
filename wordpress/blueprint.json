@@ -1,5 +1,5 @@
 {
-  "landingPage": "/wp-admin/tools.php?page=hwc-catalog-review",
+  "landingPage": "/wp-content/plugins/catalog-release-review/catalog-review.html",
   "login": true,
   "meta": {
     "title": "Review a WooCommerce catalog CSV before import",
