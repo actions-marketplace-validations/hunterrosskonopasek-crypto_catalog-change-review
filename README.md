@@ -2,16 +2,23 @@
 
 **Pre-Import CI/CD Gate for B2B PIM & ERP Feeds**
 
+**Checking AI-written product descriptions?** [Compare a draft to approved pack counts](https://hunterworkflowconsulting.com/product-description-pack-check?utm_source=github&utm_medium=readme&utm_campaign=pack-review) or [run the local command](listing-copy/README.md) before an import. A description can get a bowl’s diameter right and still promise four bowls where the buyer receives one.
+
+**Need approval without sharing a supplier file?** [Create a decision brief](#share-a-decision-brief) with separate counts for each export. In the sample, one ambiguous key affects one approved row and two proposed rows. The three rows describe a single decision.
+
 **Right quantity, wrong bin?** [Run the warehouse check](examples/warehouse-bins/README.md) against a test import and its correction. The sample catches an 11-unit move that leaves the total unchanged. [Try the browser version](https://hunterworkflowconsulting.com/warehouse-bin-check) with no installation.
 
 Catch a case-pack change before a distributor imports its next feed. This tool compares two complete UTF-8 CSV snapshots from the same seller and flags new or removed SKUs, changed pack or selling-unit fields, blank keys, and keys that appear more than once. It runs with Python 3.8 or later using the standard library. Your files stay on the machine where you run it.
 
 Run the Action between export and import, with the approved file as the baseline. A proposed carton of eight against an approved pack of six stops the workflow for a release decision. The CLI writes a JSON report to standard output. With `--fail-on-change`, a finding exits 1 and invalid input exits 2.
 
-**Did the order keep the right pack sizes?** [Compare a test cart with two order exports](examples/cart-order/README.md). The total stays at 44 pieces and $149 while one item is short 22 pieces. Run the separate Python check locally or [compare a single line in the browser](https://hunterworkflowconsulting.com/?utm_source=github&utm_medium=readme&utm_campaign=cart_order#cart-check).
+**Will the right items ship?** [Compare a cart with its ERP order in your browser](https://hunterworkflowconsulting.com/cart-order-comparison?utm_source=github&utm_medium=readme&utm_campaign=cart_order). Two swapped packs leave the total at 44 pieces and $149 while one line is short 22 pieces. Try the correction or check up to 25 lines of your own without uploading your files.
 
-If a comparison finds **more than 50 key-validation errors**, or its schema identifies **multiple ERP systems**, the CLI and Action print two options to standard error.
+For repeat tests, [run the cart comparison in a workflow](examples/cart-order/README.md). Set `review-mode` to `cart-order`. Use the original cart as `before`, the first order as `after` and a later export as `corrected` when available. The check flags any remaining line differences and reports equivalent pack conversions for a person to verify. It never modifies an order.
 
+If a comparison finds **more than 50 key-validation errors**, or its schema identifies **multiple ERP systems**, the default CLI on main suggests a review route and a recurring check on standard error. Tagged Actions retain the behavior of their release.
+
+- **More than 500 rows in either export.** [Ask for a separate quote for the full file](https://hunterworkflowconsulting.com/order#services) or choose one family of up to 500 source rows. The size of a duplicate group alone does not determine the scope.
 - **One upcoming import.** HWC reviews one authorized product family of up to 500 source rows for $750. Delivery takes five business days from the agreed start after payment clears and HWC accepts the files. Sign the production remediation contract within 14 calendar days of delivery to receive the $750 credit. [Request the Direct Catalog Review](https://hunterworkflowconsulting.com/data-audits#catalog)
 - **Recurring releases.** Catalog Check Pro compares up to 5,000 SKUs and exports a change log for $149/month. [Open Catalog Check Pro](https://hwc-catalog-check-pro.marinegnome.chatgpt.site/)
 
@@ -77,6 +84,30 @@ The example reports four review items. Before record 1 changes from six units pe
 [Compare two industrial tool feeds](examples/industrial-diameters/README.md). Run the sample to see why a rounded diameter can be accepted while a change to drill-point geometry needs a source check.
 
 [Worked public-data example with USDA fruit catalogs](examples/usda-tefap/README.md). A comparison of 33 previous and 32 current rows separates packaging wording from an item missing in the new list.
+
+## Share a decision brief
+
+Run this command from the current main branch. The original JSON report is still the default. The Markdown option runs locally, reads the two exports once and uses the same exit codes. Choose a new output filename to avoid overwriting an existing file.
+
+```sh
+python3 review.py examples/before.csv examples/after.csv --brief > import-review.md
+```
+
+The example reconciles four approved rows and five proposed rows. Read down each column. A row with an ambiguous key stays out of the changed, added and removed counts until the team resolves the key. A blank key is a separate finding for each incomplete record. A clean result establishes agreement only on the selected fields.
+
+The brief omits file paths, column names, row numbers and source values. Keep volumes private if your agreement requires it. When there are findings, the optional inquiry link opens a draft without counts or file data. Nothing is uploaded or sent by the command. Open the form only if you want outside help. The [free sample checker](https://hunterworkflowconsulting.com/free-25-sku-diagnostic?utm_source=github&utm_medium=readme&utm_campaign=review_brief) can also prepare a request in the browser.
+
+### Ask about the whole file or one product family
+
+With 1,200 records, you might need a quote for the full export and proposed corrections, or a $750 review of one family of up to 500 source rows. To prepare **both** requests with counts, run this version locally and choose one link in the brief.
+
+```sh
+python3 review.py examples/before.csv examples/after.csv --brief --scope-links
+```
+
+Opening a request shares the approved and proposed record totals and the numbers of incomplete keys, ambiguous groups and changed records with Jotform. Those counts also appear in the URLs. Keep the brief private and omit `--scope-links` if you cannot share volumes. The tool sends nothing on its own. Edit the selected request before submitting it. A clean comparison creates no inquiry links.
+
+For a change in `pack_qty` or `selling_unit`, the optional brief also points to [the free ERP pack example](https://hunterworkflowconsulting.com/sku-uom-erp-data-pack?utm_source=github&utm_medium=readme&utm_campaign=export_scope#example). Check the staging and exception files before deciding whether the $299 self-service download fits your import.
 
 ## Use your exports
 
