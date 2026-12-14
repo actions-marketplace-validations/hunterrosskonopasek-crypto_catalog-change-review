@@ -10,6 +10,8 @@ Run the Action between export and import, with the approved file as the baseline
 
 [Check up to 25 SKUs in your browser](https://hunterworkflowconsulting.com/free-25-sku-diagnostic?utm_source=github&utm_medium=readme&utm_campaign=catalog_change_review) · [Try the free ERP pack example](https://hunterworkflowconsulting.com/sku-uom-erp-data-pack?utm_source=github&utm_medium=readme&utm_campaign=catalog_change_review#example) · [Request help with an export](#ask-about-the-whole-file-or-one-product-family)
 
+**Working in Excel or Google Sheets?** [Try the three-row case and each exercise](examples/erp-pack-staging/case-or-each.md). See why a repeated code can be valid, and [check up to 25 rows without exporting a CSV](https://hunterworkflowconsulting.com/free-25-sku-diagnostic?utm_source=github&utm_medium=readme&utm_campaign=case_or_each#sheet-panel).
+
 ## Try the example
 
 [Download the source ZIP](https://github.com/hunterrosskonopasek-crypto/catalog-change-review/archive/refs/heads/main.zip), unzip it and open the folder that contains `review.py`. Run the example from that folder.
@@ -26,6 +28,8 @@ The example reports four review items. Before record 1 changes from six units pe
 
 **Need approval without sharing a supplier file?** [Create a decision brief](#share-a-decision-brief) with separate counts for each export. In the sample, one ambiguous key affects one approved row and two proposed rows. The three rows describe a single decision.
 
+**Both shops show 52 cans together. Does either shop have the right count?** [Rebuild stock after pack sales and a case transfer](examples/stock-transfer/README.md). Compare the first export with a correction using a browser example or four local CSVs.
+
 **Right quantity, wrong bin?** [Run the warehouse check](examples/warehouse-bins/README.md) against a test import and its correction. The sample catches an 11-unit move that leaves the total unchanged. [Try the browser version](https://hunterworkflowconsulting.com/warehouse-bin-check) with no installation.
 
 **Will the right items ship?** [Compare a cart with its ERP order in your browser](https://hunterworkflowconsulting.com/cart-order-comparison?utm_source=github&utm_medium=readme&utm_campaign=cart_order). Two swapped packs leave the total at 44 pieces and $149 while one line is short 22 pieces. Try the correction or check up to 25 lines of your own without uploading your files.
@@ -41,6 +45,8 @@ If a comparison finds **more than 50 key-validation errors**, or its schema iden
 - **Recurring releases.** Catalog Check Pro compares up to 5,000 SKUs and exports a change log for $149/month. [Open Catalog Check Pro](https://hwc-catalog-check-pro.marinegnome.chatgpt.site/)
 
 Each missing key record and each ambiguous key group counts once per finding. Intentional additions, removals or field changes still trigger the existing release gate. Multi-ERP detection reads distinct system labels in `source_erp` or `erp_system` and recognizes explicit SAP, NetSuite, Acumatica, Odoo and Dynamics identifier headers (for example, `sap_material_number` and `netsuite_internal_id`). Company-specific schemas may use different names. A matching multi-ERP file with zero findings retains its successful exit status.
+
+**One template, different items?** [Check a product field handoff in Shopify](examples/shopify-product-fields/README.md). A cup with no weight should never display another product’s measurement. Compare a new product, an edit and a cleared field with the same Liquid snippet.
 
 **Handing a Shopify feed back to a merchant?** [Inspect two example worksheets](https://hunterworkflowconsulting.com/agency-catalog-trial#worked). In a fictional 100-row export, a supplier reference supports changing one glass pack from six to four. A different variant has both four and twelve in its references and stays on the merchant’s decision list.
 
@@ -73,7 +79,7 @@ For a changed pack or price, [estimate annual pricing exposure for one supplier 
 [Check an inventory import for lost leading zeros and reversed reorder limits](examples/parts_import/README.md). Compare two exports against one approved parts list and keep the original findings alongside the recheck.
 You can also [run the parts check in your browser](https://hunterworkflowconsulting.com/parts-import-check) or download the offline kit from that page.
 
-WordPress agencies can [open the catalog checker inside WordPress Playground or install the plugin](wordpress/README.md) to review a CSV before import.
+WordPress agencies can [try the checker in Playground or install the plugin](wordpress/README.md), then [count records missing a decision](https://hunterworkflowconsulting.com/wordpress-review) in the exported worksheet. Five findings in the sample affect just two records.
 
 [Teach a 25-minute, two-CSV verification exercise](teaching/two-csv-check/README.md). Learners can use a spreadsheet or paper to trace a pack change, a repeated identifier and a missing value. The facilitator key includes the source records and the Python results.
 
