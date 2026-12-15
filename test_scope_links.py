@@ -38,6 +38,21 @@ class ScopeTest(unittest.TestCase):
             answers.append(text)
         return answers
 
+    def test_software_license_quotes_prefill_the_category_and_named_product(self):
+        offers = Path(__file__).resolve().parent / "offers"
+        products = {
+            "related-product-card-audit.md": "Related Product Card Audit",
+            "card-audit-direct-license.md": "Related Product Card Audit",
+            "broken-spec-missing-uom-auto-auditor.md": "Broken Spec & Missing UOM Auto-Auditor",
+        }
+        for filename, product in products.items():
+            with self.subTest(filename=filename):
+                content = (offers / filename).read_text(encoding="utf-8")
+                quote, = re.findall(r"\[Request a written quote[^\n)]*\)", content)
+                request, = self.links(quote)
+                self.assertIn("$2,500 " + product, request)
+                self.assertIn("12 months", request)
+
     def test_optional_counts_and_larger_side(self):
         for old, new in [(500, 500), (501, 500), (500, 501), (400, 1200)]:
             with self.subTest(old=old, new=new):
