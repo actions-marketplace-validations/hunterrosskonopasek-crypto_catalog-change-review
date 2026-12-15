@@ -10,7 +10,7 @@ At checkout, enter your legal entity’s name, the storefront domain, your full 
 
 Within one business day after payment clears, HWC sends a restricted link to the software ZIP to the email address entered at checkout. The ZIP contains Python source, two fictional example CSVs, an example report, instructions and tests. Your prepaid 12-month term begins on digital delivery. To renew, place a new order. There is no automatic charge.
 
-[Buy the 12-month license for $2,500 at Stripe Checkout](https://buy.stripe.com/14A5kDazudh88fU4gHbZe0c)
+[Request a written quote for the $2,500 12-month Card Audit license](https://form.jotform.com/263065301224041?whatIs=Catalog&q4_textarea2=Please%20quote%20the%20%242%2C500%20Related%20Product%20Card%20Audit%20license%20for%2012%20months%20and%20one%20storefront.%0ALegal%20name%20of%20the%20organization%20to%20be%20licensed%3A%0AStorefront%20domain%3A%0APreferred%20billing%20contact%3A%0APO%20reference%20%28optional%29%3A). This request does not place an order or take payment.
 
 ## How you may use the software
 
