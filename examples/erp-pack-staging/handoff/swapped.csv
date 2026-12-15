@@ -1,0 +1,4 @@
+sku,selling_unit,base_unit,base_units_per_selling_unit,price_usd_per_selling_unit,evidence_ref,approved_on
+WIRE-A,FT,FT,1,2.50,COIL-A-100FT,2026-12-01
+WIRE-B,EA,EA,1,310.00,COIL-B-100FT,2026-12-01
+BOW-E,PK,EA,,24.00,BOW-E-UNCONFIRMED,2026-12-01

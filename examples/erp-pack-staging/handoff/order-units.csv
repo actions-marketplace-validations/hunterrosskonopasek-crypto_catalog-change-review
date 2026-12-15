@@ -1,0 +1,6 @@
+sku,selling_unit,base_unit,base_units_per_selling_unit,price_usd_per_selling_unit,evidence_ref,approved_on
+WIRE-A,FT,FT,1,2.50,COIL-A-100FT,2026-12-01
+WIRE-B,PC,PC,1,310.00,COIL-B-100FT,2026-12-01
+TRIM-C,ROLL,YD,60,20.00,RIBBON-C-60YD,2026-12-01
+BOW-D,PK,EA,12,18.00,BOW-D-12CT,2026-12-01
+BOW-E,PK,EA,,24.00,BOW-E-UNCONFIRMED,2026-12-01

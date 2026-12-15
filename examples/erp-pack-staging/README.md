@@ -6,6 +6,8 @@ The [public Edition 1 sample](https://hunterworkflowconsulting.com/erp-pack-prev
 
 If your supplier uses different column names, [prepare the input CSV in your browser](https://hunterworkflowconsulting.com/sku-uom-erp-data-pack?utm_source=github&utm_medium=example&utm_campaign=erp_pack_staging#prepare-file). To try it, download the [three-row supplier example](https://hunterworkflowconsulting.com/erp-pack-preview/supplier.csv) and rename `sku` to `Item Number` and `price_usd_per_selling_unit` to `USD net`. Choose `USD net` for the price per selling unit and download the mapped CSV. Run it through the Edition 1 validator. Both prices for `00017` appear in staging, and `H-10` goes to the exceptions file because its box quantity is blank.
 
+**Before comparing releases**, [account for each input row](handoff/README.md). A held product can slip into the import while an approved one disappears. The row counts still match.
+
 Place approved and proposed `import-staging.csv` snapshots from the same catalog in your private repository. Add this workflow at `.github/workflows/check-staging.yml`. Set both paths to the corresponding files. Use only data you are authorized to store on that runner.
 
 ```yaml
