@@ -3,7 +3,7 @@
 
 Hunter & Co. Workflow Consulting LLC licenses this Python software to a distributor for one named legal entity and one catalog or storefront. The 12-month term starts when HWC delivers the package. Renewal requires a new order. There is no automatic renewal.
 
-[Buy the annual license for $2,500](https://buy.stripe.com/dRmdR9dLGcd49jY6oPbZe0b). Have the legal entity, catalog identifier, authorized signer name and delivery email ready.
+[Request a written quote for the $2,500 annual Auto-Auditor license](https://form.jotform.com/263065301224041?q4_textarea2=Please%20quote%20the%20%242%2C500%20Broken%20Spec%20%26%20Missing%20UOM%20Auto-Auditor%20license%20for%2012%20months%20and%20one%20catalog%20or%20storefront.%0ALegal%20name%20of%20the%20organization%20to%20be%20licensed%3A%0ACatalog%20or%20storefront%20identifier%3A%0APreferred%20billing%20contact%3A%0APO%20reference%20%28optional%29%3A). Have the legal entity, catalog identifier, authorized signer name and delivery email ready.
 
 ## What the buyer receives
 
